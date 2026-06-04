@@ -1,94 +1,170 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
+import { useDispatch, useSelector } from 'react-redux'
+import { Link } from 'react-router-dom'
 
-export default function ContactUsPage() {
+// import Breadcrum from '../components/Breadcrum'
+
+import { getSetting } from "../Redux/ActionCreators/SettingActionCreators"
+import { createContactUs } from "../Redux/ActionCreators/ContactUsActionCreators"
+export default function ContactUs() {
+    let [inputData, setInputData] = useState({
+        name: '',
+        email: '',
+        phone: '',
+        subject: '',
+        message: ''
+    })
+    let [message, setMessage] = useState("")
+
+    let [data, setData] = useState({})
+    let SettingStateData = useSelector(state => state.SettingStateData)
+    let dispatch = useDispatch()
+
+    function getInputData(e) {
+        let { name, value } = e.target
+        setInputData(old => {
+            return {
+                ...old,
+                [name]: value
+            }
+        })
+    }
+
+    function postData(e) {
+        e.preventDefault()
+        dispatch(createContactUs({ ...inputData, active: true, date: new Date() }))
+        setMessage("Thanks to Share Your Query With Us. Our Team Will Contact You Soon")
+        setInputData({
+            name: '',
+            email: '',
+            phone: '',
+            subject: '',
+            message: ''
+        })
+    }
+
+    useEffect(() => {
+        (() => {
+            dispatch(getSetting())
+            if (SettingStateData.length) {
+                setData({
+                    map1: SettingStateData[0].map1 ? SettingStateData[0].map1 : "",
+                    map2: SettingStateData[0].map2 ? SettingStateData[0].map2 : "",
+                    address: SettingStateData[0].address ? SettingStateData[0].address : "",
+                    email: SettingStateData[0].email ? SettingStateData[0].email : "",
+                    phone: SettingStateData[0].phone ? SettingStateData[0].phone : "",
+                    whatsapp: SettingStateData[0].whatsapp ? SettingStateData[0].whatsapp : ""
+                })
+            }
+            else {
+                setData({
+                    map1: import.meta.env.VITE_SITE_MAP1,
+                    map2: import.meta.env.VITE_SITE_MAP2,
+                    address: import.meta.env.VITE_SITE_ADDRESS,
+                    email: import.meta.env.VITE_SITE_EMAIL,
+                    phone: import.meta.env.VITE_SITE_PHONE,
+                    whatsapp: import.meta.env.VITE_SITE_WHATSAPP,
+                })
+            }
+        })()
+
+    }, [SettingStateData.length])
     return (
         <>
-            {/* <!-- Start Contact Form --> */}
-            <div className="untree_co-section">
-                <div className="container">
-                    <div className="block">
-                        <div className="row justify-content-center">
-                            <div className="col-md-8 col-lg-8 pb-4">
-                                <div className="row mb-5">
-                                    <div className="col-lg-4">
-                                        <div className="service no-shadow align-items-center link horizontal d-flex active" data-aos="fade-left" data-aos-delay="0">
-                                            <div className="service-icon color-1 mb-4">
-                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-geo-alt-fill" viewBox="0 0 16 16">
-                                                    <path d="M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10zm0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6z" />
-                                                </svg>
+            <div className="page-content">
+
+
+                {/* <Breadcrum title="Contact Us" /> */}
+
+                <section className="section-padding">
+                    <div className="container">
+
+                        {/* <div className="separator mb-3">
+                            <div className="line"></div>
+                            <h3 className="mb-0 h3 fw-bold">Find Us Map</h3>
+                            <div className="line"></div>
+                        </div> */}
+
+                        {/* <div className="border p-3">
+                            <iframe className="w-100" height={300} src={data.map2}></iframe>
+                        </div> */}
+
+                        {/* <div className="separator my-3">
+                            <div className="line"></div>
+                            <h3 className="mb-0 h3 fw-bold">Contact Us </h3>
+                            <div className="line"></div>
+                        </div> */}
+
+                        <div className="row g-4 mt-2">
+                            <div className="col-xl-8">
+                                <div className="p-4 border">
+                                    <form onSubmit={postData}>
+                                        <div className="form-body">
+                                            <h3 className='fw-bold text-center'>Contact Us</h3>
+                                            {/* <hr /> */}
+                                            <h5 className="mb-0 fw-bold text-center">Drop Us a Line</h5>
+                                            {message ? <p className='text-center text-success'>{message}</p> : null}
+                                            <div className="my-3 border-bottom"></div>
+                                            <div className="row">
+                                                <div className="mb-3">
+                                                    <label className="form-label">Enter Your Name</label>
+                                                    <input type="text" required name='name' onChange={getInputData} value={inputData.name} className="form-control rounded-0" />
+                                                </div>
+                                                <div className="col-md-6 mb-3">
+                                                    <label className="form-label">Enter Email</label>
+                                                    <input type="email" required name='email' onChange={getInputData} value={inputData.email} className="form-control rounded-0" />
+                                                </div>
+                                                <div className="col-md-6 mb-3">
+                                                    <label className="form-label">Phone Number</label>
+                                                    <input type="text" required name='phone' onChange={getInputData} value={inputData.phone} className="form-control rounded-0" />
+                                                </div>
+                                                <div className="mb-3">
+                                                    <label className="form-label">Subject</label>
+                                                    <input type="text" required name='subject' onChange={getInputData} value={inputData.subject} className="form-control rounded-0" />
+                                                </div>
+                                                <div className="mb-3">
+                                                    <label className="form-label">Message</label>
+                                                    <textarea className="form-control rounded-0" required name='message' onChange={getInputData} value={inputData.message} rows="4" cols="4"></textarea>
+                                                </div>
+                                                <div className="mb-0">
+                                                    <button className="btn btn-ecomm w-100 p-2 fs-4 border-success" style={{ backgroundColor: "#3b5d49" }} type='submit'>Send Message</button>
+                                                </div>
                                             </div>
-                                            {/* <!-- /.icon --> */}
-                                            <div className="service-contents">
-                                                <p>43 Raymouth Rd. Baltemoer, London 3910</p>
-                                            </div>
-                                            {/* <!-- /.service-contents--> */}
                                         </div>
-                                        {/* <!-- /.service --> */}
+                                    </form>
+                                </div>
+                            </div>
+                            <div className="col-xl-4">
+                                <div className="p-3 border">
+                                    <div className="address mb-3">
+                                        <h5 className="mb-0 fw-bold"><i className="fa-solid fa-location-arrow text-success"></i> Address</h5>
+                                        <Link to={data.map1} target='_blank' rel='noreferrer'>{data.address}</Link>
                                     </div>
-                                    <div className="col-lg-4">
-                                        <div className="service no-shadow align-items-center link horizontal d-flex active" data-aos="fade-left" data-aos-delay="0">
-                                            <div className="service-icon color-1 mb-4">
-                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-envelope-fill" viewBox="0 0 16 16">
-                                                    <path d="M.05 3.555A2 2 0 0 1 2 2h12a2 2 0 0 1 1.95 1.555L8 8.414.05 3.555zM0 4.697v7.104l5.803-3.558L0 4.697zM6.761 8.83l-6.57 4.027A2 2 0 0 0 2 14h12a2 2 0 0 0 1.808-1.144l-6.57-4.027L8 9.586l-1.239-.757zm3.436-.586L16 11.801V4.697l-5.803 3.546z" />
-                                                </svg>
-                                            </div>
-                                            {/* <!-- /.icon --> */}
-                                            <div className="service-contents">
-                                                <p>info@yourdomain.com</p>
-                                            </div>
-                                            {/* <!-- /.service-contents--> */}
-                                        </div>
-                                        {/* <!-- /.service --> */}
+                                    <hr />
+                                    <div className="phone mb-3">
+                                        <h5 className="mb-0 fw-bold"><i className="fa-solid fa-phone text-success"></i> Phone</h5>
+                                        <Link to={`tel:${data.phone}`} target='_blank' rel='noreferrer'>{data.phone}</Link>
                                     </div>
-                                    <div className="col-lg-4">
-                                        <div className="service no-shadow align-items-center link horizontal d-flex active" data-aos="fade-left" data-aos-delay="0">
-                                            <div className="service-icon color-1 mb-4">
-                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-telephone-fill" viewBox="0 0 16 16">
-                                                    <path fill-rule="evenodd" d="M1.885.511a1.745 1.745 0 0 1 2.61.163L6.29 2.98c.329.423.445.974.315 1.494l-.547 2.19a.678.678 0 0 0 .178.643l2.457 2.457a.678.678 0 0 0 .644.178l2.189-.547a1.745 1.745 0 0 1 1.494.315l2.306 1.794c.829.645.905 1.87.163 2.611l-1.034 1.034c-.74.74-1.846 1.065-2.877.702a18.634 18.634 0 0 1-7.01-4.42 18.634 18.634 0 0 1-4.42-7.009c-.362-1.03-.037-2.137.703-2.877L1.885.511z" />
-                                                </svg>
-                                            </div>
-                                            {/* <!-- /.icon --> */}
-                                            <div className="service-contents">
-                                                <p>+1 294 3925 3939</p>
-                                            </div>
-                                            {/* <!-- /.service-contents--> */}
-                                        </div>
-                                        {/* <!-- /.service --> */}
+                                    <div className="phone mb-3">
+                                        <h5 className="mb-0 fw-bold"><i className="fa-brands fa-whatsapp text-success"></i> WhatsApp</h5>
+                                        <Link to={`tel:${data.whatsapp}`} target='_blank' rel='noreferrer'>{data.whatsapp}</Link>
+                                    </div>
+                                    <hr />
+                                    <div className="phone mb-3">
+                                        <h5 className="mb-0 fw-bold"><i className="fa-regular fa-envelope text-success"></i> Email</h5>
+                                        <Link to={`mailto:${data.email}`} target='_blank' rel='noreferrer'>{data.email}</Link>
+                                    </div>
+                                    <div className="border p-3">
+                                        <iframe className="w-100" height={284} src={data.map1}></iframe>
                                     </div>
                                 </div>
-                                <form>
-                                    <div className="row">
-                                        <div className="col-6">
-                                            <div className="form-group">
-                                                <label className="text-black" for="fname">First name</label>
-                                                <input type="text" className="form-control" id="fname" />
-                                            </div>
-                                        </div>
-                                        <div className="col-6">
-                                            <div className="form-group">
-                                                <label className="text-black" for="lname">Last name</label>
-                                                <input type="text" className="form-control" id="lname" />
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div className="form-group">
-                                        <label className="text-black" for="email">Email address</label>
-                                        <input type="email" className="form-control" id="email" />
-                                    </div>
-                                    <div className="form-group mb-5">
-                                        <label className="text-black" for="message">Message</label>
-                                        <textarea name="" className="form-control" id="message" cols="30" rows="5"></textarea>
-                                    </div>
-
-                                    <button type="submit" className="btn btn-primary-hover-outline">Send Message</button>
-                                </form>
                             </div>
                         </div>
+
                     </div>
-                </div>
+                </section>
+
             </div>
-            {/* </div > */}
-            {/* <!-- End Contact Form --> */}
         </>
     )
 }

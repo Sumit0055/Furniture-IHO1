@@ -1,0 +1,115 @@
+import React, { useEffect, useState } from "react";
+import { useRazorpay } from "react-razorpay";
+import { useDispatch, useSelector } from "react-redux";
+import { useParams, useNavigate } from "react-router-dom";
+
+import { getCheckout } from "../Redux/ActionCreators/CheckoutActionCreators";
+// import Breadcrum from "../components/Breadcrum"
+
+export default function Payment() {
+    var [checkout, setcheckout] = useState({})
+
+    const { Razorpay } = useRazorpay();
+
+    var navigate = useNavigate()
+
+    var { _id } = useParams()
+
+    var dispatch = useDispatch()
+    var allCheckouts = useSelector((state) => state.CheckoutStateData)
+
+
+    async function getData() {
+        dispatch(getCheckout())
+        if (allCheckouts.length) {
+            var result
+            if (_id === "-1")
+                result = allCheckouts[0]
+            else
+                result = allCheckouts.find((item) => item._id === _id)
+
+            setcheckout(result)
+        }
+    }
+    useEffect(() => {
+        getData()
+    }, [allCheckouts.length])
+
+    const initPayment = (data) => {
+        const options = {
+            key: "rzp_test_SCnpvPkxfKs6Kd",
+            amount: data.amount,
+            currency: "INR",
+            order_id: data._id,
+            "prefill": {
+                "name": checkout?.user?.name,
+                "email": checkout?.user?.email,
+                "contact": checkout?.user?.phone,
+            },
+            handler: async (response) => {
+                try {
+                    var item = {
+                        razorpay_payment_id: response.razorpay_payment_id,
+                        checkid: checkout._id
+                    }
+                    response = await fetch(`${import.meta.env.VITE_APP_BACKEND_SERVER}/checkout/verify-order`, {
+                        method: "post",
+                        headers: {
+                            "content-type": "application/json",
+                            "authorization": localStorage.getItem("token")
+                        },
+                        body: JSON.stringify(item)
+                    });
+                    response = await response.json()
+                    if (response.result === "Done") {
+                        dispatch(getCheckout())
+                        navigate("/order-confirmation")
+                    }
+                } catch (error) {
+                    console.log(error);
+                }
+            },
+            theme: {
+                color: "#3399cc",
+            },
+        };
+        const rzp1 = new Razorpay(options);
+        rzp1.open();
+    };
+
+    const handlePayment = async () => {
+        try {
+            var response = await fetch(`${import.meta.env.VITE_APP_BACKEND_SERVER}/checkout/order`, {
+                method: "post",
+                headers: {
+                    "Content-Type": "application/json",
+                    authorization: localStorage.getItem("token")
+                },
+                body: JSON.stringify({ amount: checkout.total })
+            });
+            response = await response.json()
+            initPayment(response.data);
+        } catch (error) {
+            console.log(error);
+        }
+    };
+
+    return (
+        <>
+            {/* <Breadcrum title="Online Payment" /> */}
+
+            <section className="login_box_area section_gap">
+                <div className="container my-5">
+                    <h1 className="text-center border border-dark p-2">Pay With Razorpay</h1>
+                    {
+                        checkout ? <button onClick={handlePayment} className="btn btn-primary w-100 m-auto">
+                            Pay(&#8377;{checkout.total}) With Razorpay
+                        </button> : ""
+                    }
+                </div>
+            </section>
+        </>
+    );
+}
+
+// video end : 56:06

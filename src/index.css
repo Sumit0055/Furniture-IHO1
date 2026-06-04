@@ -1,0 +1,12 @@
+.hero-img-wrap img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+.account-offcanvas {
+  position: fixed;   /* ensure it stays on top */
+  top: 0;            /* stick to top */
+  left: 0;
+  right: 0;
+  z-index: 1055;     /* higher than Bootstrap modals (default 1050) */
+}
